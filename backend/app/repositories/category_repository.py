@@ -1,0 +1,30 @@
+from sqlalchemy.orm import Session
+from typing import Optional, List
+from app.models import Category
+from app.schemas.category import CategoryCreate
+
+class CategoryRepository:
+    # обозначем что с бд нужно работать
+    def __init__(self, db: Session):
+        self.db = db
+
+    def get_all(self) -> List[Category]:
+        # просим все обьекты категории
+        return self.db.query(Category).all()
+
+    def get_by_id(self, category_id: int) -> Optional[Category]:
+        # фильтруем по id
+        return self.db.query(Category).filter(Category.id == category_id).first()
+
+    def get_by_slug(self, slug: str) -> Optional[Category]:
+        return self.db.query(Category).filter(Category.slug == slug).first()
+
+    def create(self, category_data: CategoryCreate) -> Category:
+        # достаем данные
+        db_category = Category(**category_data.model_dump())
+        # добавляем
+        self.db.add(db_category)
+        self.db.commit()
+        self.db.refresh(db_category)
+        return db_category
+
